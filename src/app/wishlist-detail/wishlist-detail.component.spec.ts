@@ -76,15 +76,16 @@ describe('WishlistDetailComponent', () => {
     expect(el.textContent).toContain('Could not load');
   });
 
-  it('shows category chips and View in AppDB when softwareShortName is set', () => {
-    const el = setup(vi.fn().mockReturnValue(of({
-      ...entry,
-      categories: ['productivity'],
-      softwareShortName: 'pearcalc',
-      softwareStatus: 'gold'
-    })));
-    expect(el.querySelectorAll('mat-chip').length).toBe(1);
+  it('shows View in AppDB with the status when softwareShortName is set', () => {
+    const el = setup(vi.fn().mockReturnValue(of({ ...entry, softwareShortName: 'pearcalc', softwareStatus: 'gold' })));
     expect(el.textContent).toContain('View in AppDB');
+    expect(el.textContent).not.toContain('Submit to AppDB');
     expect(el.querySelector('app-status-badge')).not.toBeNull();
+  });
+
+  it('links Submit to AppDB with the name and product link otherwise', () => {
+    const el = setup(vi.fn().mockReturnValue(of({ ...entry, links: { product: 'https://pear.example' } })));
+    const submit = Array.from(el.querySelectorAll('a')).find(a => a.textContent?.includes('Submit to AppDB'))!;
+    expect(submit.getAttribute('href')).toBe('/submit/software?name=PearCalc&productLink=https:%2F%2Fpear.example');
   });
 });

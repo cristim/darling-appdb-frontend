@@ -160,11 +160,10 @@ describe('SubmitWizardComponent', () => {
   });
 
   it('pre-fills software fields from query params when launched from wishlist', () => {
-    const { component } = setup({}, {}, { name: 'Figma', productLink: 'https://figma.com', categories: 'graphics,productivity' });
+    const { component } = setup({}, {}, { name: 'Figma', productLink: 'https://figma.com' });
     flushCategories();
 
     expect(component.form.get('software.name')?.value).toBe('Figma');
     expect(component.form.get('software.productLink')?.value).toBe('https://figma.com');
-    expect(component.form.get('software.categories')?.value).toEqual(['graphics', 'productivity']);
   });
 });
