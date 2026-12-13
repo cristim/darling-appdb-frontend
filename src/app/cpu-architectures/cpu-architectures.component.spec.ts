@@ -11,9 +11,11 @@ describe('CpuArchitecturesComponent', () => {
     declarations: [CpuArchitecturesComponent]
   }));
 
-  it('explains every selectable architecture, including ppc', () => {
+  it('explains every selectable architecture, including ppc and 68k/ppc (Classic)', () => {
     expect(CPU_ARCHITECTURE_INFO.map(a => a.arch)).toEqual(CPU_ARCHITECTURES);
     expect(CPU_ARCHITECTURES).toContain('ppc');
+    expect(CPU_ARCHITECTURES).toContain('68k/ppc');
+    expect(CPU_ARCHITECTURE_INFO.find(a => a.arch === '68k/ppc')?.name).toContain('Classic');
   });
 
   it('renders one anchor-able row per architecture', () => {

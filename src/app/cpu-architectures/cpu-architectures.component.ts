@@ -46,6 +46,13 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
     history: 'Used by Macs before the switch to Intel in 2006, up to Mac OS X 10.5 Leopard. Intel Macs ran PowerPC apps through Rosetta until Mac OS X 10.6 Snow Leopard.',
     darling: 'Darling can\'t run PowerPC code. Listed so that the database can record which apps are PowerPC-only.'
   },
+  {
+    arch: '68k/ppc',
+    name: 'Classic (System 1 – Mac OS 9)',
+    aliases: ['68k', 'm68k', 'Motorola 68000', 'Classic', 'CFM', 'PEF'],
+    history: 'Apps for the classic Mac OS, from System 1 (1984) to Mac OS 9 (1999–2001), built for Motorola 68k or PowerPC CPUs. Mac OS X ran them only inside the Classic environment, on PowerPC Macs up to Mac OS X 10.4 Tiger.',
+    darling: 'Darling can\'t run classic Mac OS apps. Listed so that the database can record which apps exist only for classic Mac OS.'
+  },
 ];
 
 @Component({
