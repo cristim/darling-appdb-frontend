@@ -23,21 +23,21 @@ export const CPU_ARCHITECTURE_INFO: CpuArchitectureInfo[] = [
     name: '64-bit Intel',
     aliases: ['x86_64', 'x86_64h', 'amd64'],
     history: 'Used by Intel Macs from 2006 until the switch to Apple silicon. Since macOS 10.15 Catalina, this (or arm64) is the only architecture Intel Macs can run.',
-    darling: 'The native architecture of Darling. Most reports are for x86-64 apps.'
+    darling: 'The native architecture of Darling on x86-64 hosts. On ARM hosts, Darling runs x86-64 code through PEX. Most reports are for x86-64 apps.'
   },
   {
     arch: 'i386',
     name: '32-bit Intel',
     aliases: ['i386', 'x86', 'IA-32'],
     history: 'Used by the first Intel Macs (2006) and by many apps up to macOS 10.14 Mojave, the last release that runs 32-bit apps.',
-    darling: 'Supported. Darling needs vm.mmap_min_addr set to 4096 or lower to run 32-bit apps (sudo sysctl vm.mmap_min_addr=4096).'
+    darling: 'Supported. On ARM hosts, Darling runs i386 code through PEX. On x86-64 hosts, Darling needs vm.mmap_min_addr set to 4096 or lower to run 32-bit apps (sudo sysctl vm.mmap_min_addr=4096).'
   },
   {
     arch: 'arm64',
     name: 'Apple silicon (64-bit ARM)',
     aliases: ['arm64', 'arm64e', 'AArch64'],
     history: 'Used by Apple silicon Macs (M1 and later) since 2020, starting with macOS 11 Big Sur.',
-    darling: 'An app built only for arm64 needs an ARM host. Universal apps that also contain x86-64 code run as x86-64.'
+    darling: 'Supported. Native on ARM hosts with an ARMv8.0 or later CPU (Raspberry Pi 3 and later). Instructions from later ARM versions that the host CPU lacks are emulated automatically. On x86-64 hosts, Darling runs arm64 code through its bundled Dynarmic recompiler.'
   },
   {
     arch: 'ppc',
