@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ProposeResult, WishlistService } from '../wishlist.service';
 import { serverErrorMessage } from '../http-error-message';
 import { findVersionInName } from '../version-in-name';
+import { httpUrlValidator } from '../http-url';
 
 const GENERIC_ERROR = 'Something went wrong while submitting. Please try again.';
 
@@ -16,20 +17,6 @@ function trimmedRequired(control: AbstractControl): ValidationErrors | null {
 /** Mirrors the backend's slug: lowercase, runs of non-[a-z0-9] become '-', trimmed of '-'. */
 export function slugFromName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-
-/** Trimmed value must be an http(s) URL with a host (mirrors the backend check). */
-function productLinkValidator(control: AbstractControl): ValidationErrors | null {
-  const value = String(control.value ?? '').trim();
-  if (value === '') {
-    return null; // reported by trimmedRequired
-  }
-  try {
-    const url = new URL(value);
-    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== '' ? null : { badUrl: true };
-  } catch {
-    return { badUrl: true };
-  }
 }
 
 @Component({
@@ -47,7 +34,7 @@ export class WishlistNewComponent {
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [trimmedRequired, Validators.maxLength(this.maxName)] }),
     description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(this.maxDescription)] }),
-    productLink: new FormControl('', { nonNullable: true, validators: [trimmedRequired, productLinkValidator] })
+    productLink: new FormControl('', { nonNullable: true, validators: [trimmedRequired, httpUrlValidator] })
   });
 
   readonly submitting = signal(false);

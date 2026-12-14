@@ -29,11 +29,11 @@ export function buildBundlePayload(state: BundleState): BundlePayload {
     payload.softwareName = state.softwareName;
   } else if (state.software) {
     const s = state.software;
-    payload.software = { name: s.name, links: { product: s.productLink }, cpu: s.cpu, free: s.free, categories: s.categories };
+    payload.software = { name: s.name, links: { product: s.productLink.trim() }, cpu: s.cpu, free: s.free, categories: s.categories };
   }
 
   if (state.versionMode === 'new' && state.version) {
-    payload.version = { version: state.version.version, download: state.version.download };
+    payload.version = { version: state.version.version, download: state.version.download.trim() };
   } else if (state.versionMode === 'existing' && state.existingVersionId) {
     payload.versionId = state.existingVersionId;
   }

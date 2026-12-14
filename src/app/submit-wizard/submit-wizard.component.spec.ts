@@ -72,6 +72,46 @@ describe('SubmitWizardComponent', () => {
     expect(component.result()).toEqual({ prUrl: 'https://github.com/x/y/pull/9', prNumber: 9 });
   });
 
+  it('rejects a product page or download URL without http(s):// (database PR check would fail)', () => {
+    const { fixture, component } = setup();
+    flushCategories();
+    component.form.patchValue({ software: { ...SOFTWARE, productLink: 'www.apple.com' }, version: VERSION, report: REPORT });
+    component.form.markAllAsTouched();
+    fixture.detectChanges();
+
+    expect(component.form.get('software.productLink')?.hasError('badUrl')).toBe(true);
+    expect(component.canSubmit()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Enter a full URL starting with http:// or https://');
+    component.submit();
+    http.expectNone('/api/submissions');
+
+    component.form.patchValue({ software: SOFTWARE, version: { ...VERSION, download: 'transfert.free.fr/wHnlp8e' } });
+    expect(component.form.get('version.download')?.hasError('badUrl')).toBe(true);
+    expect(component.canSubmit()).toBe(false);
+
+    component.form.patchValue({ version: { ...VERSION, download: 'https:transfert.free.fr/wHnlp8e' } });
+    expect(component.canSubmit()).toBe(false);
+
+    component.form.patchValue({ version: VERSION });
+    expect(component.canSubmit()).toBe(true);
+  });
+
+  it('sends product page and download URLs trimmed', () => {
+    const { component } = setup();
+    flushCategories();
+    component.form.patchValue({
+      software: { ...SOFTWARE, productLink: '  https://www.apple.com ' },
+      version: { ...VERSION, download: ' https://example.com/1.1.zip  ' },
+      report: REPORT,
+    });
+    expect(component.canSubmit()).toBe(true);
+    component.submit();
+
+    const body = http.expectOne('/api/submissions').request.body;
+    expect(body.software.links).toEqual({ product: 'https://www.apple.com' });
+    expect(body.version.download).toBe('https://example.com/1.1.zip');
+  });
+
   it('new software cannot be submitted without a version and a report', () => {
     const { fixture, component } = setup();
     flushCategories();

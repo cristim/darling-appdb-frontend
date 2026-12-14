@@ -10,6 +10,7 @@ import { MAX_SCREENSHOTS } from '../screenshot-resize';
 import { ScreenshotResizeService } from '../screenshot-resize.service';
 import { buildBundlePayload, VersionMode } from '../bundle-payload';
 import { findVersionInName } from '../version-in-name';
+import { httpUrlValidator } from '../http-url';
 
 /** Server error keys that describe the submission as a whole, not one field. */
 // Keep in sync with maxSoftwareNameLength / maxVersionLength in the backend (validation.go).
@@ -77,14 +78,14 @@ export class SubmitWizardComponent implements OnInit {
     this.form = this.fb.group({
       software: this.fb.group({
         name: ['', [Validators.required, Validators.maxLength(MAX_SOFTWARE_NAME_LENGTH)]],
-        productLink: ['', Validators.required],
+        productLink: ['', [Validators.required, httpUrlValidator]],
         categories: [[] as string[], Validators.required],
         cpu: [['x86-64'] as string[], Validators.required],
         free: [true],
       }),
       version: this.fb.group({
         version: ['', [Validators.required, Validators.maxLength(MAX_VERSION_LENGTH)]],
-        download: ['', Validators.required],
+        download: ['', [Validators.required, httpUrlValidator]],
       }),
       report: this.fb.group({
         status: ['', Validators.required],

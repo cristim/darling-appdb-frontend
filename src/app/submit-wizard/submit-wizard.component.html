@@ -42,9 +42,11 @@
 
             <mat-form-field appearance="outline">
               <mat-label>Product page URL</mat-label>
-              <input matInput formControlName="productLink" />
+              <input matInput type="url" formControlName="productLink" placeholder="https://" />
               @if (form.get('software.productLink')?.hasError('required') && form.get('software.productLink')?.touched) {
                 <mat-error>Product page URL is required</mat-error>
+              } @else if (form.get('software.productLink')?.hasError('badUrl') && form.get('software.productLink')?.touched) {
+                <mat-error>Enter a full URL starting with http:// or https://</mat-error>
               } @else if (serverErrors()['software.productLink']) {
                 <mat-error>{{ serverErrors()['software.productLink'] }}</mat-error>
               }
@@ -112,9 +114,11 @@
 
               <mat-form-field appearance="outline">
                 <mat-label>Download URL</mat-label>
-                <input matInput formControlName="download" />
+                <input matInput type="url" formControlName="download" placeholder="https://" />
                 @if (form.get('version.download')?.hasError('required') && form.get('version.download')?.touched) {
                   <mat-error>Download URL is required</mat-error>
+                } @else if (form.get('version.download')?.hasError('badUrl') && form.get('version.download')?.touched) {
+                  <mat-error>Enter a full URL starting with http:// or https://</mat-error>
                 } @else if (serverErrors()['version.download']) {
                   <mat-error>{{ serverErrors()['version.download'] }}</mat-error>
                 }
