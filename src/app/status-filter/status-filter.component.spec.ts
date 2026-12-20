@@ -19,22 +19,33 @@ describe('StatusFilterComponent', () => {
   });
 
   const el = () => fixture.nativeElement as HTMLElement;
-  const chips = () => Array.from(el().querySelectorAll<HTMLElement>('mat-chip-option'));
-  const chip = (label: string) => chips().find(c => c.textContent?.includes(label))!;
-  const selectedLabels = () => chips()
-    .filter(c => c.classList.contains('mat-mdc-chip-selected'))
-    .map(c => c.textContent!.replace(/military_tech|delete/g, '').trim());
-  const click = (label: string) => chip(label).querySelector<HTMLElement>('button')!.click();
+  const toggles = () => Array.from(el().querySelectorAll<HTMLButtonElement>('button.toggle'));
+  const selectedLabels = () => toggles()
+    .filter(t => t.getAttribute('aria-pressed') === 'true')
+    .map(t => t.getAttribute('aria-label'));
+  const click = (label: string) => toggles().find(t => t.getAttribute('aria-label') === label)!.click();
+  const clearButton = () => el().querySelector<HTMLButtonElement>('button.clear')!;
 
-  it('shows every status as a badge chip, none on by default', () => {
+  it('shows every status as a badge toggle under a Compatibility legend, none on by default', () => {
     fixture.detectChanges();
-    expect(chips().length).toBe(5);
-    expect(chips().every(c => c.querySelector('app-status-badge mat-icon'))).toBe(true);
+    expect(el().querySelector('fieldset legend')?.textContent?.trim()).toBe('Compatibility');
+    expect(toggles().map(t => t.getAttribute('aria-label'))).toEqual(['Platinum', 'Gold', 'Silver', 'Bronze', 'Garbage']);
+    expect(toggles().every(t => t.querySelector('app-status-badge mat-icon'))).toBe(true);
     expect(selectedLabels()).toEqual([]);
-    expect(el().querySelector('button.clear')).toBeNull();
   });
 
-  it('turns on the chips listed in the value', () => {
+  it('keeps the clear button laid out but hidden and disabled while nothing is on', () => {
+    fixture.detectChanges();
+    expect(clearButton().classList).toContain('hidden');
+    expect(clearButton().disabled).toBe(true);
+
+    fixture.componentRef.setInput('value', 'gold');
+    fixture.detectChanges();
+    expect(clearButton().classList).not.toContain('hidden');
+    expect(clearButton().disabled).toBe(false);
+  });
+
+  it('turns on the toggles listed in the value', () => {
     fixture.componentRef.setInput('value', 'silver,platinum');
     fixture.detectChanges();
     expect(selectedLabels()).toEqual(['Platinum', 'Silver']);
@@ -54,10 +65,10 @@ describe('StatusFilterComponent', () => {
     expect(emitted).toEqual(['']);
   });
 
-  it('clears every status with the Clear button', () => {
+  it('clears every status with the clear button', () => {
     fixture.componentRef.setInput('value', 'gold,silver');
     fixture.detectChanges();
-    el().querySelector<HTMLElement>('button.clear')!.click();
+    clearButton().click();
     expect(emitted).toEqual(['']);
   });
 });
