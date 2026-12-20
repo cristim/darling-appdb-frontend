@@ -97,6 +97,7 @@ function toSoftwarePage(response: HttpResponse<SoftwareOverview[]>): SoftwarePag
 }
 
 export interface SoftwareFilter {
+  /** Comma-separated REPORT_STATUSES ("gold,platinum"); software with any of them matches. */
   status?: string;
   /** One of CPU_ARCHITECTURES; universal software matches each architecture it lists. */
   cpu?: string;

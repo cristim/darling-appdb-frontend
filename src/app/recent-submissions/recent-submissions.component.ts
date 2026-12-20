@@ -4,7 +4,7 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { CPU_ARCHITECTURES, PAGE_SIZE, REPORT_STATUSES } from '../category.service';
+import { CPU_ARCHITECTURES, PAGE_SIZE } from '../category.service';
 import { pageFromParam } from '../pagination';
 import { RecentService, RecentSubmission } from '../recent.service';
 
@@ -23,7 +23,6 @@ export class RecentSubmissionsComponent implements OnInit {
   readonly total = signal(0);
   readonly loadError = signal(false);
 
-  readonly statuses = REPORT_STATUSES;
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
   readonly cpuArchitectures = CPU_ARCHITECTURES;

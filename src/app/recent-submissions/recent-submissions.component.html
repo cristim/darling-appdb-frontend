@@ -13,23 +13,6 @@
   </mat-form-field>
 
   <mat-form-field appearance="outline">
-    <mat-label>Compatibility</mat-label>
-    <mat-select [value]="statusFilter()" (selectionChange)="onStatusFilterChange($event.value)">
-      <mat-select-trigger>
-        @if (statusFilter()) {
-          <app-status-badge [status]="statusFilter()"></app-status-badge>
-        } @else {
-          Any
-        }
-      </mat-select-trigger>
-      <mat-option value="">Any</mat-option>
-      @for (s of statuses; track s) {
-        <mat-option [value]="s"><app-status-badge [status]="s"></app-status-badge></mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-
-  <mat-form-field appearance="outline">
     <mat-label>Architecture</mat-label>
     <mat-select [value]="cpuFilter()" (selectionChange)="onCpuFilterChange($event.value)">
       <mat-option value="">Any</mat-option>
@@ -38,6 +21,8 @@
       }
     </mat-select>
   </mat-form-field>
+
+  <app-status-filter [value]="statusFilter()" (valueChange)="onStatusFilterChange($event)"></app-status-filter>
 </div>
 
 @if (loadError()) {
