@@ -1,18 +1,88 @@
-/* Sits in a .filters row next to 56px outline form fields. */
+/*
+ * Matches the 56px outline mat-form-fields in the same .filters row. A
+ * fieldset's box starts at the top of its legend, half a legend line above
+ * the border, so it is pulled up by that much to line its border up with
+ * theirs.
+ */
 .status-filter {
+  --legend-line: 16px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap; /* on narrow screens the box grows a row instead of overflowing */
   align-items: center;
-  gap: 4px 8px;
-  min-height: 56px;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: calc(56px + var(--legend-line) / 2);
+  /* Bottom: the 22px subscript (hint/error) space of a mat-form-field. */
+  margin: calc(var(--legend-line) / -2) 0 22px;
+  padding: 2px 4px 6px 12px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: var(--mat-sys-corner-extra-small, 4px);
+  min-width: 0;
 }
 
-.label {
-  font-size: 14px;
-  color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.6));
+.status-filter:hover {
+  border-color: var(--mat-sys-on-surface);
 }
 
-/* Unselected statuses are dimmed, so the ones that are on stand out. */
-mat-chip-option:not(.mat-mdc-chip-selected) app-status-badge {
-  opacity: 0.45;
+/* The floating label of an outline form field. */
+legend {
+  padding: 0 4px;
+  margin-left: -4px;
+  font: var(--mat-sys-body-small);
+  line-height: var(--legend-line);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.toggle,
+.clear {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toggle {
+  border-radius: 12px;
+}
+
+/* Off statuses are faded and greyed; on ones keep their full color. Same size either way. */
+.toggle:not(.on) app-status-badge {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+
+.toggle:not(.on):hover app-status-badge {
+  opacity: 0.7;
+  filter: none;
+}
+
+.toggle:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.clear {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.clear:hover {
+  background: var(--mat-sys-surface-container-highest);
+}
+
+.clear mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.clear.hidden {
+  visibility: hidden;
 }

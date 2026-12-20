@@ -1,13 +1,15 @@
-<div class="status-filter" role="group" aria-labelledby="status-filter-label">
-  <span class="label" id="status-filter-label">Compatibility</span>
-  <mat-chip-listbox [multiple]="true" aria-labelledby="status-filter-label" (change)="onChange($event)">
-    @for (s of statuses; track s) {
-      <mat-chip-option [value]="s" [selected]="selected().includes(s)">
-        <app-status-badge [status]="s"></app-status-badge>
-      </mat-chip-option>
-    }
-  </mat-chip-listbox>
-  @if (selected().length > 0) {
-    <button mat-button type="button" class="clear" (click)="clear()">Clear</button>
+<!-- Drawn like the outline mat-form-fields beside it (Architecture): the legend sits in the top border. -->
+<fieldset class="status-filter">
+  <legend>Compatibility</legend>
+  @for (s of statuses; track s) {
+    <button type="button" class="toggle" [class.on]="selected().includes(s)"
+            [attr.aria-pressed]="selected().includes(s)" [attr.aria-label]="labels[s].label" (click)="toggle(s)">
+      <app-status-badge [status]="s"></app-status-badge>
+    </button>
   }
-</div>
+  <!-- Always laid out (only hidden), so turning the first status on does not move anything. -->
+  <button type="button" class="clear" aria-label="Show any status" title="Show any status"
+          [class.hidden]="selected().length === 0" [disabled]="selected().length === 0" (click)="clear()">
+    <mat-icon>close</mat-icon>
+  </button>
+</fieldset>

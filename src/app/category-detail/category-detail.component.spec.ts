@@ -117,17 +117,15 @@ describe('CategoryDetailComponent', () => {
     flushPage(next, []);
   });
 
-  it('turns on the status chips listed in ?status=', async () => {
+  it('turns on the status toggles listed in ?status=', async () => {
     queryParamMap.next(convertToParamMap({ status: 'gold,platinum' }));
     start();
     flushPage(contents(), []);
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const on = Array.from(el().querySelectorAll('mat-chip-option.mat-mdc-chip-selected')).map(c => c.textContent);
-    expect(on.length).toBe(2);
-    expect(on[0]).toContain('Platinum');
-    expect(on[1]).toContain('Gold');
+    const on = Array.from(el().querySelectorAll('button.toggle[aria-pressed="true"]')).map(t => t.getAttribute('aria-label'));
+    expect(on).toEqual(['Platinum', 'Gold']);
   });
 
   it('sends a status list to the backend as is', () => {
@@ -138,14 +136,13 @@ describe('CategoryDetailComponent', () => {
     flushPage(req, []);
   });
 
-  it('puts the chosen status chips in the URL', () => {
+  it('puts the chosen status toggles in the URL', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     start();
     flushPage(contents(), []);
     fixture.detectChanges();
 
-    const silver = Array.from(el().querySelectorAll<HTMLElement>('mat-chip-option')).find(c => c.textContent?.includes('Silver'))!;
-    silver.querySelector<HTMLElement>('button')!.click();
+    el().querySelector<HTMLElement>('button.toggle[aria-label="Silver"]')!.click();
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { status: 'silver', page: null } }));
   });
 
