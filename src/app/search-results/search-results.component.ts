@@ -4,7 +4,7 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { CategoryService, SoftwareOverview, SoftwarePage, REPORT_STATUSES, CPU_ARCHITECTURES, PAGE_SIZE } from '../category.service';
+import { CategoryService, SoftwareOverview, SoftwarePage, CPU_ARCHITECTURES, PAGE_SIZE } from '../category.service';
 import { pageFromParam } from '../pagination';
 
 const NO_RESULTS: SoftwarePage = { items: [], total: 0 };
@@ -26,7 +26,6 @@ export class SearchResultsComponent implements OnInit {
   readonly results = signal<SoftwareOverview[] | null>(null);
   readonly total = signal(0);
 
-  readonly statuses = REPORT_STATUSES;
   readonly pageSize = PAGE_SIZE;
   readonly statusFilter = signal('');
   readonly cpuArchitectures = CPU_ARCHITECTURES;

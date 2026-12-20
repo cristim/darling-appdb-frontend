@@ -8,6 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 import { SearchResultsComponent } from './search-results.component';
 import { MaterialModule } from '../material.module';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
+import { StatusFilterComponent } from '../status-filter/status-filter.component';
 import { ScreenshotPlaceholderComponent } from '../screenshot-placeholder/screenshot-placeholder.component';
 
 describe('SearchResultsComponent', () => {
@@ -20,7 +21,7 @@ describe('SearchResultsComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MaterialModule],
-      declarations: [SearchResultsComponent, StatusBadgeComponent, ScreenshotPlaceholderComponent],
+      declarations: [SearchResultsComponent, StatusBadgeComponent, StatusFilterComponent, ScreenshotPlaceholderComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),

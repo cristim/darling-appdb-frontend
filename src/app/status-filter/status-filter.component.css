@@ -1,0 +1,18 @@
+/* Sits in a .filters row next to 56px outline form fields. */
+.status-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 56px;
+}
+
+.label {
+  font-size: 14px;
+  color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.6));
+}
+
+/* Unselected statuses are dimmed, so the ones that are on stand out. */
+mat-chip-option:not(.mat-mdc-chip-selected) app-status-badge {
+  opacity: 0.45;
+}

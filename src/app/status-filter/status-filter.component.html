@@ -1,0 +1,13 @@
+<div class="status-filter" role="group" aria-labelledby="status-filter-label">
+  <span class="label" id="status-filter-label">Compatibility</span>
+  <mat-chip-listbox [multiple]="true" aria-labelledby="status-filter-label" (change)="onChange($event)">
+    @for (s of statuses; track s) {
+      <mat-chip-option [value]="s" [selected]="selected().includes(s)">
+        <app-status-badge [status]="s"></app-status-badge>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+  @if (selected().length > 0) {
+    <button mat-button type="button" class="clear" (click)="clear()">Clear</button>
+  }
+</div>

@@ -8,6 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 import { CategoryDetailComponent } from './category-detail.component';
 import { MaterialModule } from '../material.module';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
+import { StatusFilterComponent } from '../status-filter/status-filter.component';
 import { ScreenshotPlaceholderComponent } from '../screenshot-placeholder/screenshot-placeholder.component';
 
 describe('CategoryDetailComponent', () => {
@@ -22,7 +23,7 @@ describe('CategoryDetailComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MaterialModule],
-      declarations: [CategoryDetailComponent, StatusBadgeComponent, ScreenshotPlaceholderComponent],
+      declarations: [CategoryDetailComponent, StatusBadgeComponent, StatusFilterComponent, ScreenshotPlaceholderComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -116,24 +117,36 @@ describe('CategoryDetailComponent', () => {
     flushPage(next, []);
   });
 
-  it('shows the selected status as a badge in the filter, not as plain text', async () => {
-    queryParamMap.next(convertToParamMap({ status: 'gold' }));
+  it('turns on the status chips listed in ?status=', async () => {
+    queryParamMap.next(convertToParamMap({ status: 'gold,platinum' }));
     start();
     flushPage(contents(), []);
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const trigger = el().querySelector('.mat-mdc-select-value')!;
-    expect(trigger.querySelector('app-status-badge mat-icon')).not.toBeNull();
-    expect(trigger.textContent).toContain('Gold');
+    const on = Array.from(el().querySelectorAll('mat-chip-option.mat-mdc-chip-selected')).map(c => c.textContent);
+    expect(on.length).toBe(2);
+    expect(on[0]).toContain('Platinum');
+    expect(on[1]).toContain('Gold');
   });
 
-  it('shows "Any" in the filter when no status is selected', async () => {
+  it('sends a status list to the backend as is', () => {
+    queryParamMap.next(convertToParamMap({ status: 'platinum,gold,silver' }));
+    start();
+    const req = contents();
+    expect(req.request.params.get('status')).toBe('platinum,gold,silver');
+    flushPage(req, []);
+  });
+
+  it('puts the chosen status chips in the URL', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     start();
     flushPage(contents(), []);
-    await fixture.whenStable();
     fixture.detectChanges();
-    expect(el().querySelector('.mat-mdc-select-value')?.textContent?.trim()).toBe('Any');
+
+    const silver = Array.from(el().querySelectorAll<HTMLElement>('mat-chip-option')).find(c => c.textContent?.includes('Silver'))!;
+    silver.querySelector<HTMLElement>('button')!.click();
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { status: 'silver', page: null } }));
   });
 
   it('puts filter changes in the URL and goes back to the first page', () => {

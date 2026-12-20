@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 
 import { RecentSubmissionsComponent } from './recent-submissions.component';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
+import { StatusFilterComponent } from '../status-filter/status-filter.component';
 import { ScreenshotPlaceholderComponent } from '../screenshot-placeholder/screenshot-placeholder.component';
 import { MaterialModule } from '../material.module';
 
@@ -24,7 +25,7 @@ describe('RecentSubmissionsComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MaterialModule],
-      declarations: [RecentSubmissionsComponent, StatusBadgeComponent, ScreenshotPlaceholderComponent],
+      declarations: [RecentSubmissionsComponent, StatusBadgeComponent, StatusFilterComponent, ScreenshotPlaceholderComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -70,7 +71,7 @@ describe('RecentSubmissionsComponent', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     const values = el.querySelectorAll('.mat-mdc-select-value');
-    expect(values[1]?.textContent?.trim()).toBe('arm64');
+    expect(values[0]?.textContent?.trim()).toBe('arm64');
 
     queryParamMap.next(convertToParamMap({}));
     const next = http.expectOne(r => r.url === '/api/recent');
@@ -82,7 +83,7 @@ describe('RecentSubmissionsComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(el.querySelectorAll('.mat-mdc-select-value')[1]?.textContent?.trim()).toBe('Any');
+    expect(el.querySelectorAll('.mat-mdc-select-value')[0]?.textContent?.trim()).toBe('Any');
   });
 
   it('puts architecture filter changes in the URL and resets pagination', () => {
@@ -92,7 +93,7 @@ describe('RecentSubmissionsComponent', () => {
     http.expectOne(r => r.url === '/api/recent').flush([]);
     fixture.detectChanges();
 
-    const archSelect = fixture.debugElement.queryAll(By.directive(MatSelect))[1].componentInstance as MatSelect;
+    const archSelect = fixture.debugElement.queryAll(By.directive(MatSelect))[0].componentInstance as MatSelect;
 
     archSelect.selectionChange.emit(new MatSelectChange(archSelect, 'arm64'));
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
