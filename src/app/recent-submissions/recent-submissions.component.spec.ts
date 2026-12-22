@@ -129,6 +129,7 @@ describe('RecentSubmissionsComponent', () => {
     http.expectOne(r => r.url === '/api/recent').flush([]);
     const link = (fixture.nativeElement as HTMLElement).querySelector('a.feed-link')!;
     expect(link.getAttribute('href')).toBe('/api/fixes.atom');
+    expect(link.getAttribute('type')).toBe('application/atom+xml');
     expect(link.textContent).toContain('Feed');
   });
 
