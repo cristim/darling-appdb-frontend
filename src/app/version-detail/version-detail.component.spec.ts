@@ -66,6 +66,10 @@ describe('VersionDetailComponent', () => {
     expect(el.textContent).toContain('v1.2.3');
     expect(el.textContent).toContain('Signal: SIGABRT');
     expect(el.textContent).toContain('darlinghq/darling#1');
+    const link = el.querySelector('.retest a')!;
+    expect(link.closest('details.report-entry')).not.toBeNull();
+    expect(link.closest('summary')).toBeNull();
+    expect(el.querySelector('summary .detail')).toBeNull();
   });
 
   it('shows Download only when the version has a download URL', () => {
