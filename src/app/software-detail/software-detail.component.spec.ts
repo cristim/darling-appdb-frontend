@@ -9,6 +9,10 @@ import { StatusBadgeComponent } from '../status-badge/status-badge.component';
 import { ReportBylineComponent } from '../report-byline/report-byline.component';
 import { MarkdownPipe } from '../markdown/markdown.pipe';
 import { MaterialModule } from '../material.module';
+import { StarButtonComponent } from '../star-button/star-button.component';
+import { AuthService } from '../auth.service';
+import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('SoftwareDetailComponent links', () => {
   let fixture: ComponentFixture<SoftwareDetailComponent>;
@@ -84,6 +88,57 @@ describe('SoftwareDetailComponent links', () => {
   it('omits the CPU list when none are given', () => {
     const el = load({ ...base, cpu: [], links: {}, lastVersion: version });
     expect(el.querySelector('.cpu-list')).toBeNull();
+  });
+});
+
+describe('SoftwareDetailComponent wishlist votes', () => {
+  let http: HttpTestingController;
+
+  const app = { name: 'app', links: {}, cpu: [], free: true, categories: [], lastVersion: null };
+
+  function load(software: object): HTMLElement {
+    const fixture = TestBed.createComponent(SoftwareDetailComponent);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.startsWith('/api/software/')).flush(software);
+    http.match('/api/category');
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MaterialModule],
+      declarations: [SoftwareDetailComponent, StatusBadgeComponent, ReportBylineComponent, MarkdownPipe, StarButtonComponent],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(),
+        { provide: AuthService, useValue: { user: signal({ login: 'ann' }), waitUntilChecked: () => of(true) } }
+      ]
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  it('shows nothing when the app was not on the wishlist', () => {
+    const el = load(app);
+    expect(el.querySelector('app-star-button')).toBeNull();
+    expect(el.textContent).not.toContain('wishlist');
+  });
+
+  it('shows the votes of each entry that asked for the app, linked to it', () => {
+    const el = load({ ...app, wishlist: [
+      { slug: 'app', name: 'App', votes: 7, myVote: true },
+      { slug: 'app-pro', name: 'App Pro', votes: 2 }
+    ] });
+    const refs = Array.from(el.querySelectorAll('.wishlist-ref'));
+    expect(refs.map(r => r.querySelector('.star-count')?.textContent?.trim())).toEqual(['7', '2']);
+    expect(refs.map(r => r.querySelector('button')?.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    expect(refs.map(r => r.querySelector('a')?.getAttribute('href'))).toEqual(['/wishlist/app', '/wishlist/app-pro']);
+    expect(refs[0].textContent).toContain('Requested on the wishlist');
+  });
+
+  it('votes on the wishlist entry, not on the app', () => {
+    const el = load({ ...app, wishlist: [{ slug: 'app-pro', name: 'App Pro', votes: 2 }] });
+    el.querySelector<HTMLButtonElement>('.wishlist-ref button')!.click();
+    http.expectOne({ method: 'POST', url: '/api/wishlist/app-pro/vote' });
   });
 });
 

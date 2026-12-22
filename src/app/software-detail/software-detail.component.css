@@ -26,6 +26,13 @@ mat-card-content {
   gap: 8px 12px;
 }
 
+.wishlist-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
 .version-pill {
   padding: 3px 10px;
   border-radius: 12px;
